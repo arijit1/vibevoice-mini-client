@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VibeVoice Mini</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f4efe6;
+        --panel: #fffaf3;
+        --ink: #1f2937;
+        --muted: #6b7280;
+        --accent: #0f766e;
+        --border: #ddd4c6;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, #f8f1e7 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 40px 20px 64px;
+      }
+      .hero {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.4rem);
+        letter-spacing: -0.04em;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+      }
+      .card {
+        background: rgba(255, 250, 243, 0.85);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 20px 60px rgba(31, 41, 55, 0.06);
+      }
+      label {
+        display: block;
+        margin: 12px 0 6px;
+        font-weight: 600;
+      }
+      input, textarea, button {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 12px 14px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 104px;
+        resize: vertical;
+      }
+      button {
+        margin-top: 14px;
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(1.05);
+      }
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #111827;
+        color: #e5e7eb;
+        border-radius: 16px;
+        padding: 16px;
+        min-height: 160px;
+        overflow: auto;
+      }
+      .muted {
+        margin-top: 8px;
+        font-size: 0.95rem;
+      }
+      .status {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--muted);
+        font-size: 0.95rem;
+        display: none;
+        white-space: pre-wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.08);
+        color: var(--accent);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+      .section {
+        padding: 14px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+        line-height: 1.55;
+      }
+      .section + .section {
+        margin-top: 12px;
+      }
+      .transcript-list {
+        display: grid;
+        gap: 10px;
+      }
+      .transcript-item {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(17, 24, 39, 0.04);
+        border: 1px solid rgba(17, 24, 39, 0.08);
+      }
+      .transcript-meta {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .actions {
+        margin: 8px 0 0;
+        padding-left: 20px;
+      }
+      @media (max-width: 860px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="hero">
+        <h1>VibeVoice Mini</h1>
+        <p>Upload audio, transcribe it through VibeVoice ASR, then generate a short recap and action items.</p>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <form id="upload-form">
+            <div class="stack">
+              <div class="pill">Hosted VibeVoice server</div>
+
+              <div>
+                <label for="server-url">Server URL</label>
+                <input
+                  id="server-url"
+                  name="server-url"
+                  type="url"
+                  placeholder="https://your-vibevoice.trycloudflare.com"
+                  autocomplete="off"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="file">Audio file</label>
+                <input id="file" name="file" type="file" accept="audio/*" required />
+              </div>
+
+              <div>
+                <label for="hotwords">Hotwords</label>
+                <textarea id="hotwords" name="hotwords" placeholder="Optional names, terms, project code names, or acronyms."></textarea>
+              </div>
+
+              <button type="submit">Analyze audio</button>
+              <div class="muted" id="status">Ready.</div>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <strong>Results</strong>
+          <div class="status" id="status-box"></div>
+          <div id="results" class="section">Set a hosted VibeVoice URL, upload audio, and run analysis.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("upload-form");
+      const results = document.getElementById("results");
+      const status = document.getElementById("status");
+      const statusBox = document.getElementById("status-box");
+      const serverUrlInput = document.getElementById("server-url");
+      const storageKey = "vibevoice_server_url";
+
+      serverUrlInput.value = localStorage.getItem(storageKey) || "";
+
+      function showStatus(message, isError = false) {
+        statusBox.style.display = "block";
+        statusBox.textContent = message;
+        statusBox.style.borderColor = isError ? "#ef4444" : "var(--border)";
+        statusBox.style.color = isError ? "#b91c1c" : "var(--muted)";
+      }
+
+      function saveServerUrl() {
+        localStorage.setItem(storageKey, serverUrlInput.value.trim());
+      }
+
+      function formatTime(value) {
+        if (value === null || value === undefined || value === "") {
+          return "?";
+        }
+        const num = Number(value);
+        return Number.isFinite(num) ? num.toFixed(2) : String(value);
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      }
+
+      function renderResults(data) {
+        const transcript = data.transcript || {};
+        const segments = Array.isArray(transcript.segments) ? transcript.segments : [];
+        const summary = data.summary || "";
+        const actionItems = Array.isArray(data.action_items) ? data.action_items : [];
+        const transcriptText = transcript.text || "";
+
+        const parts = [];
+        parts.push(`<div class="section"><strong>Summary</strong><div style="margin-top:8px; white-space: pre-wrap;">${escapeHtml(summary || "No summary available.")}</div></div>`);
+        parts.push(`<div class="section"><strong>Transcript</strong><div style="margin-top:8px; white-space: pre-wrap;">${escapeHtml(transcriptText || "No transcript text available.")}</div></div>`);
+
+        if (actionItems.length) {
+          parts.push(
+            `<div class="section"><strong>Action Items</strong><ol class="actions">${actionItems
+              .map((item) => `<li>${escapeHtml(item)}</li>`)
+              .join("")}</ol></div>`,
+          );
+        }
+
+        if (segments.length) {
+          parts.push(
+            `<div class="section"><strong>Segments</strong><div class="transcript-list" style="margin-top:8px;">${segments
+              .map((segment, index) => {
+                const time =
+                  segment.start !== null && segment.start !== undefined
+                    ? `${formatTime(segment.start)} - ${formatTime(segment.end)}`
+                    : `Segment ${index + 1}`;
+                const speaker = segment.speaker ? ` | ${segment.speaker}` : "";
+                return `
+                  <div class="transcript-item">
+                    <div class="transcript-meta">${escapeHtml(time)}${escapeHtml(speaker)}</div>
+                    <div>${escapeHtml(segment.text || "")}</div>
+                  </div>
+                `;
+              })
+              .join("")}</div></div>`,
+          );
+        }
+
+        results.innerHTML = parts.join("");
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = document.getElementById("file").files[0];
+        const hotwords = document.getElementById("hotwords").value;
+        const serverUrl = serverUrlInput.value.trim();
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("hotwords", hotwords);
+        formData.append("server_url", serverUrl);
+        saveServerUrl();
+
+        status.textContent = "Uploading and analyzing...";
+        statusBox.style.display = "none";
+
+        try {
+          const response = await fetch("/api/analyze", {
+            method: "POST",
+            body: formData,
+          });
+          const data = await response.json();
+          if (response.ok && data.ok) {
+            status.textContent = "Done.";
+            renderResults(data);
+          } else {
+            status.textContent = "Request failed.";
+            results.innerHTML = "<div class='section'>Analysis failed. See the error box above.</div>";
+            showStatus(
+              JSON.stringify(
+                {
+                  status: response.status,
+                  error: data.error,
+                  upstream: data.upstream,
+                  where: data.where,
+                },
+                null,
+                2,
+              ),
+              true,
+            );
+          }
+        } catch (error) {
+          status.textContent = "Error while analyzing.";
+          results.innerHTML = "<div class='section'>A client-side error occurred.</div>";
+          showStatus(String(error), true);
+        }
+      });
+    </script>
+  </body>
+</html>
